@@ -1,0 +1,118 @@
+# Grocery Store - Port Configuration
+
+## ⚠️ Important: Ports 80 and 5432 are BLOCKED
+
+### Solution: Tailscale Tunnel ONLY
+
+No ports are exposed to localhost. Everything is accessible via Tailscale tunnel.
+
+---
+
+## 🌐 Access Method: Tailscale
+
+### Step 1: Install & Start Tailscale
+
+```bash
+# Install Tailscale
+curl -fsSL https://tailscale.com/install.sh | sh
+
+# Start Tailscale
+sudo tailscale up
+```
+
+### Step 2: Start Application
+
+```bash
+./scripts/start.sh
+```
+
+### Step 3: Access via Tailscale
+
+1. Go to https://login.tailscale.com/admin/machines
+2. Find the machine named `grocery-pos`
+3. Click the Tailscale icon to access
+4. Use HTTPS: `https://grocery-pos.tailscale.net`
+
+---
+
+## 🖥️ Internal Network
+
+| Service | Internal Port | External Access |
+|---------|----------------|------------------|
+| Frontend (Nginx) | 80 | Via Tailscale Only |
+| Backend API | 5000 | Via Tailscale (backend service) |
+| PostgreSQL | 5432 | Private only |
+
+---
+
+## 🚀 Quick Start
+
+```bash
+# 1. Start Tailscale
+sudo tailscale up
+
+# 2. Start applications
+cd /home/sysuser/.openclaw/workspace/grocery-store/
+./scripts/start.sh
+
+# 3. Access via Tailscale Dashboard
+# URL: https://grocery-pos.tailscale.net
+```
+
+---
+
+## 🧪 Development Mode (Alternative Ports)
+
+If you need local access for development, use `docker-compose.dev.yml`:
+
+```bash
+# Start development environment
+docker-compose -f docker-compose.dev.yml up -d
+
+# Access locally:
+# Frontend: http://localhost:3000
+# Backend:  http://localhost:5001
+# PostgreSQL: localhost:5433
+```
+
+---
+
+## 🔍 Troubleshooting
+
+### Tailscale Not Showing Service
+
+```bash
+# Check if Tailscale is running
+sudo tailscale status
+
+# Check if Docker containers are running
+docker-compose ps
+
+# Check logs
+./scripts/logs.sh frontend
+```
+
+### Services Won't Start
+
+```bash
+# Check if ports are actually in use
+sudo netstat -tlnp | grep -E ':(80|5432)'
+
+# If showing processes, they're blocking Docker ports
+# This is why we use Tailscale tunnel instead
+```
+
+---
+
+## 📊 Benefits of Tailscale-Only Access
+
+- ✅ No port conflicts (80, 5432 free)
+- ✅ HTTPS encryption (TLS 1.3)
+- ✅ Secure through firewall
+- ✅ Remote access from anywhere
+- ✅ No firewall configuration needed
+- ✅ Zero-config setup
+
+---
+
+**Tailscale Tunnel = Secure & Simple** 🚀
